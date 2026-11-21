@@ -16,6 +16,7 @@
 // Obsidian can use.
 // ============================================================================
 
+import { colorContrast, relativeLuminance, srgbToLinear } from 'commons/color';
 import type { PropertyColorMapping } from './settings';
 
 // ---------------------------------------------------------------------------
@@ -215,8 +216,7 @@ export class ColorMath {
   /** Removes gamma curve from one 0-255 color channel, producing "linear
    *  light" (0-1 range) suitable for physically accurate math. */
   public static srgbToLinear(c: number): number {
-    const v = c / 255;
-    return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    return srgbToLinear(c);
   }
 
   /** Reverse of srgbToLinear: re-applies the gamma curve so a linear-light
@@ -299,19 +299,13 @@ export class ColorMath {
    *  official accessibility contrast formula. Green is weighted heaviest
    *  because human eyes are most sensitive to it. */
   public static getLuminance(rgb: RGB): number {
-    return (
-      0.2126 * this.srgbToLinear(rgb.r) +
-      0.7152 * this.srgbToLinear(rgb.g) +
-      0.0722 * this.srgbToLinear(rgb.b)
-    );
+    return relativeLuminance(rgb);
   }
 
   /** Official WCAG contrast ratio between two colors. 4.5+ = passes AA for
    *  normal text. 21 = maximum possible (pure black vs pure white). */
   public static getContrast(rgb1: RGB, rgb2: RGB): number {
-    const l1 = this.getLuminance(rgb1);
-    const l2 = this.getLuminance(rgb2);
-    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    return colorContrast(rgb1, rgb2);
   }
 
   /** Checks whether an Oklch color, once converted back to RGB, would
