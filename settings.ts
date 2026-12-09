@@ -1432,9 +1432,8 @@ export class PageColorPropSettingTab extends PluginSettingTab {
 
     let pickerOpened = false;
     try {
-      const showPicker = (input as HTMLInputElement & { showPicker?: () => void }).showPicker;
-      if (showPicker) {
-        showPicker.call(input);
+      if (typeof input.showPicker === 'function') {
+        input.showPicker();
       } else {
         input.click();
       }
